@@ -191,6 +191,16 @@ reference_image_index: int | None = None
 #   ``2_restack.py`` and useful for drizzle in Siril. Costs disk space.
 keep_aligned_lights: bool = True
 
+#   Moving object (planet, Moon, minor planet number / name, comet
+#   designation): besides the stack on the stars a second stack on the
+#   object in ``output/on_object/`` (object sharp, stars trailed; one
+#   reference time for all filters). Planets and the Moon need no network,
+#   minor planets and comets come from JPL Horizons; without an ephemeris
+#   only a warning. ``None``: stars only.
+moving_object: str | None = None
+# moving_object: str | None = "Uranus"
+# moving_object: str | None = "C/2023 A3"
+
 #   Floating type of the written frames and stacks: "float32" (half the disk
 #   space, rounding far below the pixel noise) or "float64".
 storage_dtype: str = "float32"
@@ -310,6 +320,7 @@ if __name__ == "__main__":
         reference_image_selection=reference_image_selection,
         reference_image_index=reference_image_index,
         keep_aligned_lights=keep_aligned_lights,
+        moving_object=moving_object,
         storage_dtype=storage_dtype,
         illumination_correction=illumination_correction,
         illumination_min_frames=illumination_min_frames,
@@ -334,6 +345,8 @@ if __name__ == "__main__":
     if keep_aligned_lights:
         files["Aligned frames"] = out / "aligned_lights"
     files["QC plots"] = out / "diagnostics" / "frame_quality"
+    if moving_object and (out / "on_object").is_dir():
+        files[f"On {moving_object}"] = out / "on_object"
     terminal_output.print_done(
         start_time, files,
         "2_restack.py (optional, other selection / weighting) or 3_color_composite.py"

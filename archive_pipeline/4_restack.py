@@ -80,6 +80,17 @@ camera_combination: str = "separate"
 #   Data type for the combine step. ``None`` = float64.
 dtype: str | None = None
 
+#   Moving objects (planets, Moon, minor planets, comets): besides the stack
+#   on the stars a second stack on the object in ``stacks/<target>/on_object/``
+#   (object and its moons sharp, stars trailed; one reference time for all
+#   filters, so the object lies on the same pixel in every filter). Planets
+#   and the Moon are recognised by the target name. Minor planets / comets:
+#   target name (as in the plan) -> ephemeris name for JPL Horizons (number,
+#   name or designation; "" = the target name). Without network / Horizons
+#   only a warning, the star stack is written as usual.
+moving_objects: dict[str, str] = {}
+# moving_objects: dict[str, str] = {"C 2023 A3": "C/2023 A3", "Ceres": "1"}
+
 ############################################################################
 #                               Libraries                                  #
 ############################################################################
@@ -151,6 +162,7 @@ if __name__ == "__main__":
             camera_combination=camera_combination,
             min_frames=min_frames_per_stack,
             dtype=dtype,
+            moving_objects=dict(moving_objects),
         ),
         targets=targets,
         log=lambda text: terminal_output.print_auto(text, indent=2),

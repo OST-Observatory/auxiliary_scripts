@@ -21,6 +21,7 @@
       * ``reduced/<unit_id>/``               reduced lights (e-/s)
       * ``stacks/<target>/<camera>/combined_filter_<F>.fit``
       * ``stacks/<target>/combined_filter_<F>.fit``  (camera_combination = "combine")
+      * ``stacks/<target>/on_object/...``    stacks on a moving object (moving_objects)
       * ``stacks/<target>/frame_quality.ecsv`` and QC plots
       * ``stacks/summary.ecsv``, ``reduction_report.ecsv``
 
@@ -169,6 +170,17 @@ camera_combination: str = "separate"
 keep_aligned_lights: bool = True
 keep_reduced_lights: bool = False
 
+#   Moving objects (planets, Moon, minor planets, comets): besides the stack
+#   on the stars a second stack on the object in ``stacks/<target>/on_object/``
+#   (object and its moons sharp, stars trailed; one reference time for all
+#   filters, so the object lies on the same pixel in every filter). Planets
+#   and the Moon are recognised by the target name. Minor planets / comets:
+#   target name (as in the plan) -> ephemeris name for JPL Horizons (number,
+#   name or designation; "" = the target name). Without network / Horizons
+#   only a warning, the star stack is written as usual.
+moving_objects: dict[str, str] = {}
+# moving_objects: dict[str, str] = {"C 2023 A3": "C/2023 A3", "Ceres": "1"}
+
 #   Floating type of masters, reduced / aligned frames and stacks: "float32"
 #   (half the disk space, rounding far below the pixel noise) or "float64".
 storage_dtype: str = "float32"
@@ -277,6 +289,7 @@ if __name__ == "__main__":
             align_rejected=align_rejected,
             min_frames=min_frames_per_stack,
             n_cores_multiprocessing=n_cores_multiprocessing,
+            moving_objects=dict(moving_objects),
         ),
         targets=targets,
         log=lambda text: terminal_output.print_auto(text, indent=2),
