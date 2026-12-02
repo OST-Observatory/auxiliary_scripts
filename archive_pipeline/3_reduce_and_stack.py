@@ -22,6 +22,7 @@
       * ``stacks/<target>/<camera>/combined_filter_<F>.fit``
       * ``stacks/<target>/combined_filter_<F>.fit``  (camera_combination = "combine")
       * ``stacks/<target>/on_object/...``    stacks on a moving object (moving_objects)
+      * ``stacks/<target>/composite/...``    object from on_object, stars from the star stack
       * ``stacks/<target>/frame_quality.ecsv`` and QC plots
       * ``stacks/summary.ecsv``, ``reduction_report.ecsv``
 
@@ -181,6 +182,12 @@ keep_reduced_lights: bool = False
 moving_objects: dict[str, str] = {}
 # moving_objects: dict[str, str] = {"C 2023 A3": "C/2023 A3", "Ceres": "1"}
 
+#   Composite of a moving object in ``<target>/composite/``: the object and
+#   its moons from the stack on the object, stars and sky from the star stack
+#   (feathered seam). Use that directory as ``stacks_dir`` of
+#   5_color_composite.py.
+moving_object_composite: bool = True
+
 #   Floating type of masters, reduced / aligned frames and stacks: "float32"
 #   (half the disk space, rounding far below the pixel noise) or "float64".
 storage_dtype: str = "float32"
@@ -290,6 +297,7 @@ if __name__ == "__main__":
             min_frames=min_frames_per_stack,
             n_cores_multiprocessing=n_cores_multiprocessing,
             moving_objects=dict(moving_objects),
+            moving_object_composite=moving_object_composite,
         ),
         targets=targets,
         log=lambda text: terminal_output.print_auto(text, indent=2),

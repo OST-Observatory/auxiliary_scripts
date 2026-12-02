@@ -132,10 +132,13 @@ Edit, then run `2_classify_and_group.py` again (plate solutions are cached).
   object (`moving_objects`; planets and the Moon by the target name): every
   frame aligned on the stars is shifted by the object's motion between its
   mid-exposure and the mean mid-exposure of all frames, the same for every
-  filter, so colour images have no colour fringe. Positions from astropy
-  (planets, Moon) or JPL Horizons (minor planets, comets; network). Without
-  an ephemeris only a warning; the star stack is always written. The shift
-  is a second (bicubic) interpolation after the alignment on the stars.
+  filter, so colour images have no colour fringe. Positions from JPL
+  Horizons (network); planets and the Moon fall back to astropy offline.
+  Without an ephemeris only a warning; the star stack is always written. The
+  shift is a second (bicubic) interpolation after the alignment on the
+  stars. With `moving_object_composite = True` (default) `composite/` holds
+  the object and its moons from the object stack and the stars from the
+  star stack; use it as `stacks_dir` of `5_color_composite.py`.
 - Nights without solvable lights give unverified sessions; flat assignment
   then relies on time, dust and camera changes only.
 - Mount sessions are not written back to the archive.

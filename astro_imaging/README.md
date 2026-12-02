@@ -63,7 +63,8 @@ Frames without any stars (clouds) are rejected as soon as a criterion is set.
 | `aligned_lights/` | Registered frames (only with `keep_aligned_lights = True`); input for `2_restack.py` or Siril drizzle. Header `FRMWGHT`, `FWHM`, `NSTARS`, … |
 | `diagnostics/frame_quality/frame_quality_<F>.pdf` | FWHM, roundness, stars, sky per frame; rejected = red ×, reference = star, not aligned = hollow. |
 | `restack/` | Stacks, `frame_quality_restack.ecsv` and plots from `2_restack.py`. |
-| `on_object/` | With `moving_object` (planet, Moon, minor planet, comet): stacks on the object, which is sharp while the stars trail; one reference time for all filters (no colour fringe). Use it as `stacks_dir` of `3_color_composite.py`. Header `MOVOBJ`, `MOVREFJD`. |
+| `on_object/` | With `moving_object` (planet, Moon, minor planet, comet): stacks on the object, which is sharp while the stars trail; one reference time for all filters (no colour fringe). Header `MOVOBJ`, `MOVREFJD`, the track `MOVPX`/`MOVPY` (object at `MOVREFJD`), `MOVX1`…`MOVY2` (first / last frame). |
+| `composite/` | With `moving_object` and `moving_object_composite = True` (default): the object and its moons from `on_object/`, stars and sky from the star stack, feathered seam, sky matched. Use it as `stacks_dir` of `3_color_composite.py`. Header `COMPOSIT`, `COMPNSRC` (co-moving sources taken), `COMPAREA`, `COMPOFF`. |
 | `illumination/` | With `illumination_correction = True`: one illumination (sky flat) map per filter, `ILLUM_<filter>_<camera>_<binning>.fits` plus PNG. The reduced lights were divided by it before alignment (header `ILLUMCOR`). Removes rings and blotches of unevenly lit flats; see `docs/ARCHIVE_PIPELINE.md` of ost_photometry, section "Illumination correction", for method and limits. |
 
 ## Not included (on purpose)

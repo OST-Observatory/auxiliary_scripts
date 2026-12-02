@@ -201,6 +201,12 @@ moving_object: str | None = None
 # moving_object: str | None = "Uranus"
 # moving_object: str | None = "C/2023 A3"
 
+#   With moving_object: composites in ``output/composite/``, the object and
+#   its moons from ``on_object/``, stars and sky from the star stack
+#   (feathered seam). Use that directory as ``stacks_dir`` of
+#   3_color_composite.py.
+moving_object_composite: bool = True
+
 #   Floating type of the written frames and stacks: "float32" (half the disk
 #   space, rounding far below the pixel noise) or "float64".
 storage_dtype: str = "float32"
@@ -321,6 +327,7 @@ if __name__ == "__main__":
         reference_image_index=reference_image_index,
         keep_aligned_lights=keep_aligned_lights,
         moving_object=moving_object,
+        moving_object_composite=moving_object_composite,
         storage_dtype=storage_dtype,
         illumination_correction=illumination_correction,
         illumination_min_frames=illumination_min_frames,
@@ -347,6 +354,8 @@ if __name__ == "__main__":
     files["QC plots"] = out / "diagnostics" / "frame_quality"
     if moving_object and (out / "on_object").is_dir():
         files[f"On {moving_object}"] = out / "on_object"
+    if moving_object and (out / "composite").is_dir():
+        files[f"{moving_object} + stars"] = out / "composite"
     terminal_output.print_done(
         start_time, files,
         "2_restack.py (optional, other selection / weighting) or 3_color_composite.py"

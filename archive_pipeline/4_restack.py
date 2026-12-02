@@ -24,6 +24,8 @@
     Output in ``restack_dir``:
       * ``<target>/<camera>/combined_filter_<F>.fit``
       * ``<target>/combined_filter_<F>.fit``  (camera_combination = "combine")
+      * ``<target>/on_object/...``    stacks on a moving object (moving_objects)
+      * ``<target>/composite/...``    object from on_object, stars from the star stack
       * ``<target>/frame_quality.ecsv`` and QC plots
       * ``summary.ecsv``
 
@@ -90,6 +92,12 @@ dtype: str | None = None
 #   only a warning, the star stack is written as usual.
 moving_objects: dict[str, str] = {}
 # moving_objects: dict[str, str] = {"C 2023 A3": "C/2023 A3", "Ceres": "1"}
+
+#   Composite of a moving object in ``<target>/composite/``: the object and
+#   its moons from the stack on the object, stars and sky from the star stack
+#   (feathered seam). Use that directory as ``stacks_dir`` of
+#   5_color_composite.py.
+moving_object_composite: bool = True
 
 ############################################################################
 #                               Libraries                                  #
@@ -163,6 +171,7 @@ if __name__ == "__main__":
             min_frames=min_frames_per_stack,
             dtype=dtype,
             moving_objects=dict(moving_objects),
+            moving_object_composite=moving_object_composite,
         ),
         targets=targets,
         log=lambda text: terminal_output.print_auto(text, indent=2),
