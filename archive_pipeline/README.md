@@ -84,12 +84,20 @@ With `require_complete = True` (default) a unit's lights are reduced only if
 darks match their exposure time (`max(0.5 s, 5 %)`, or scaled with a bias)
 and their filter has a flat of an accepted category
 (`accepted_flat_categories`, default certain + likely). Other lights are
-listed as `INCOMPLETE` in the report, marked `status: incomplete` in the
-plan, and skipped by `3_reduce_and_stack.py` (`reduce_incomplete = True`
-or `overrides.force_units` reduces them anyway).
+skipped by `3_reduce_and_stack.py` (`reduce_incomplete = True` or
+`overrides.force_units` reduces them anyway) and marked `status:
+incomplete` in the plan.
+
+The report (terminal and `grouping_report.txt`) starts with how many lights
+are reduced and lists the units as *ready*, *partly complete* (some
+filters / exposure times blocked) and *waiting for calibration frames*,
+each with what is missing and for how many lights; per target the number
+of reduced lights. In the terminal, long flat notes are shortened;
+`grouping_report.txt` has them in full.
 `missing_calibrations.ecsv` lists the bias / dark series still to take
 (camera, binning, gain, offset, readout mode, temperature, exposure time,
-number of frames).
+number of frames); the report groups them per camera setup. Settings
+missing in the FITS headers are shown as `?` (`nan` in the ECSV).
 
 ## Overrides (`calibration_plan.yaml`)
 

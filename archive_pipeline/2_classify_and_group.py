@@ -116,7 +116,9 @@ from ost_photometry.archive import read_manifest
 from ost_photometry.reduce.grouping.plan import (
     PlanSettings,
     build_calibration_plan,
+    missing_calibration_lines,
     read_overrides,
+    report_lines,
     write_frames,
     write_missing_calibrations,
     write_plan,
@@ -169,23 +171,15 @@ if __name__ == "__main__":
     plots = plot_night_timelines(plan, work)
     missing = write_missing_calibrations(plan, work / "missing_calibrations.ecsv",
                                          n_darks=n_darks_to_take, n_bias=n_bias_to_take)
-    if len(missing):
-        plan.report.append(f"Calibration frames still to take: {len(missing)} series "
-                           f"(missing_calibrations.ecsv):")
-        for row in missing:
-            what = f"{row['exptime']:g} s darks" if row["kind"] == "dark" else "bias"
-            plan.report.append(
-                f"  {row['n_frames']} x {what}: {row['camera']} {row['binning']} "
-                f"gain {row['gain']:g} offset {row['offset']:g} {row['readout_mode']} "
-                f"{row['set_temp']:g} C{'' if row['required'] else ' (recommended)'}"
-                f" for {row['needed_for']}"
-            )
-    (work / "grouping_report.txt").write_text("\n".join(plan.report) + "\n")
+    missing_lines = missing_calibration_lines(missing)
+    (work / "grouping_report.txt").write_text(
+        "\n".join(report_lines(plan) + missing_lines) + "\n")
     terminal_output.print_section("Calibration plan")
-    terminal_output.print_report(plan.report, indent=2)
+    terminal_output.print_report(report_lines(plan, compact=True) + missing_lines, indent=2)
     terminal_output.print_done(start_time, {
         "Plan": f"{plan_path}  (edit 'overrides', then run this script again)",
         "Frames": work / "calibration_groups.ecsv",
+        "Report": f"{work / 'grouping_report.txt'}  (all notes in full)",
         "Missing": f"{work / 'missing_calibrations.ecsv'}  ({len(missing)} series to take)",
         "Timelines": f"{len(plots)} PDF(s) in {work / 'diagnostics' / 'calibration_groups'}",
     }, "3_reduce_and_stack.py")
