@@ -99,6 +99,14 @@ of reduced lights. In the terminal, long flat notes are shortened;
 number of frames); the report groups them per camera setup. Settings
 missing in the FITS headers are shown as `?` (`nan` in the ECSV).
 
+Filter names are unified (`H alpha`, `H_alpha`, `Ha` -> `Halpha`; `O III`
+-> `OIII`; `S II` -> `SII`; also `Hbeta`, `NII`, `Clear`), so the spellings
+share flats and stacks. Frames without `GAIN` / `OFFSET` in the header
+join the setup of the other frames of their camera when that is
+unambiguous (report line and column `assumed_settings`). After updating
+ost_photometry run step 2 again: step 3 refuses a plan with the old
+spellings.
+
 ## Overrides (`calibration_plan.yaml`)
 
 ```yaml
