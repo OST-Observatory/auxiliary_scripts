@@ -74,6 +74,12 @@ crop_to_common_field: bool = True
 #   Replace cold / dead pixels (black dots after stretching).
 cosmetic_correction: bool = True
 
+#   Remove banding (faint stripes of the camera read-out, as Siril "Canon
+#   Banding Reduction", but automatic): "horizontal" or "vertical" (stripes
+#   as they appear in the image), "both", or ``None`` (off). Gradients and
+#   large objects stay. Without it, the log hints at visible banding.
+remove_banding: str | None = None
+
 #   Remove large-scale gradients (moon, light pollution, flat residuals):
 #   "polynomial" (smooth 2-D polynomial of ``gradient_degree``, robust next
 #   to large galaxies / nebulae) or "background2d" (follows smaller
@@ -167,7 +173,7 @@ def color_settings() -> ColorSettings:
         luminance_weight=luminance_weight,
         neutralize_background=neutralize_background,
         crop_to_common_field=crop_to_common_field,
-        cosmetic_correction=cosmetic_correction,
+        cosmetic_correction=cosmetic_correction, remove_banding=remove_banding,
         remove_gradient=remove_gradient, gradient_method=gradient_method,
         gradient_degree=gradient_degree, gradient_box=gradient_box,
         star_color_calibration=star_color_calibration, channel_factors=channel_factors,
