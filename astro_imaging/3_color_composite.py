@@ -76,8 +76,10 @@ cosmetic_correction: bool = True
 
 #   Remove banding (faint stripes of the camera read-out, as Siril "Canon
 #   Banding Reduction", but automatic): "horizontal" or "vertical" (stripes
-#   as they appear in the image), "both", or ``None`` (off). Gradients and
-#   large objects stay. Without it, the log hints at visible banding.
+#   as they appear in the image), "both", or ``None`` (off). Narrow stripes
+#   and bands hundreds of pixels wide go, the smooth gradient (polynomial of
+#   ``gradient_degree``) and objects stay. Without it, the log hints at
+#   visible banding and names the direction.
 remove_banding: str | None = None
 
 #   Remove large-scale gradients (moon, light pollution, flat residuals):
