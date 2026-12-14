@@ -153,6 +153,14 @@ stack_method: str = "average"
 #   per group and clipped to 0.1-10 so a single frame cannot dominate.
 stack_weighting: str = "fwhm"
 
+#   Sky matching of the frames before stacking: ``gradient`` (level and
+#   large-scale shape: moon, light pollution, twilight and thin clouds change
+#   the sky from frame to frame; every frame minus the mean frame is fitted
+#   with a smooth polynomial, so stars and objects stay untouched), ``level``
+#   (constant per frame only) or ``none``. The gradient all frames share
+#   stays in the stack (the colour image removes it).
+stack_background: str = "gradient"
+
 #   Groups (target x camera x filter) with fewer kept frames are not stacked.
 min_frames_per_stack: int = 1
 
@@ -289,6 +297,7 @@ if __name__ == "__main__":
             frame_selection=build_frame_selection(),
             stack_weighting=stack_weighting,
             stack_method=stack_method,
+            stack_background=stack_background,
             shift_method=shift_method,
             camera_combination=camera_combination,
             keep_aligned_lights=keep_aligned_lights,

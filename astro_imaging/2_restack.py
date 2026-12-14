@@ -50,6 +50,8 @@ min_frames: int = 5
 ############################################################################
 stack_method: str = "average"
 stack_weighting: str = "fwhm"
+#   ``gradient``, ``level`` or ``none``: see 1_reduce_and_stack.py.
+stack_background: str = "gradient"
 dtype: str | None = None
 
 ############################################################################
@@ -202,6 +204,7 @@ if __name__ == "__main__":
             target_name,
             weights=weights,
             stack_meta=meta,
+            background=stack_background,
         )
         written.append(name)
         terminal_output.print_to_terminal(

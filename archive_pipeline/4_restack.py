@@ -72,6 +72,9 @@ stack_method: str = "average"
 #   ``none``, ``fwhm``, ``n_stars`` or ``noise``.
 stack_weighting: str = "fwhm"
 
+#   ``gradient``, ``level`` or ``none``: see 3_reduce_and_stack.py.
+stack_background: str = "gradient"
+
 #   Groups with fewer kept frames are not stacked.
 min_frames_per_stack: int = 1
 
@@ -167,6 +170,7 @@ if __name__ == "__main__":
             frame_selection=build_frame_selection(),
             stack_weighting=stack_weighting,
             stack_method=stack_method,
+            stack_background=stack_background,
             camera_combination=camera_combination,
             min_frames=min_frames_per_stack,
             dtype=dtype,

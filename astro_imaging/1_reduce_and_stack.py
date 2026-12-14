@@ -179,6 +179,14 @@ stack_method: str = "average"
 #   0.1-10 so a single frame cannot dominate.
 stack_weighting: str = "fwhm"
 
+#   Sky matching of the frames before stacking: ``gradient`` (level and
+#   large-scale shape: moon, light pollution, twilight and thin clouds change
+#   the sky from frame to frame; every frame minus the mean frame is fitted
+#   with a smooth polynomial, so stars and objects stay untouched), ``level``
+#   (constant per frame only) or ``none``. The gradient all frames share
+#   stays in the stack (the colour image removes it).
+stack_background: str = "gradient"
+
 #   Alignment reference: ``best_fwhm`` uses the sharpest kept frame of the
 #   whole data set as the common grid; ``first`` uses the first frame.
 reference_image_selection: str = "best_fwhm"
@@ -319,6 +327,7 @@ if __name__ == "__main__":
         shift_all=True,
         stack_images=True,
         stack_method=stack_method,
+        stack_background=stack_background,
         #   Frame quality, selection, weights, reference
         measure_frame_quality=True,
         frame_selection=build_frame_selection(),
