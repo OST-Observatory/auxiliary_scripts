@@ -78,22 +78,30 @@ cosmetic_correction: bool = True
 #   Banding Reduction", but automatic): "horizontal" or "vertical" (stripes
 #   as they appear in the image), "both", or ``None`` (off). Narrow stripes
 #   and bands hundreds of pixels wide go, the smooth gradient (polynomial of
-#   ``gradient_degree``) and objects stay. Without it, the log hints at
+#   ``gradient_degree``, 2 for "auto") and objects stay. Without it, the log hints at
 #   visible banding and names the direction.
 remove_banding: str | None = None
 
-#   Remove large-scale gradients (moon, light pollution, flat residuals):
-#   "polynomial" (smooth 2-D polynomial of ``gradient_degree``, robust next
-#   to large galaxies / nebulae) or "background2d" (follows smaller
-#   structures; ``gradient_box`` in pixels, default 1/8 of the shorter side).
-#   Rings and blotches from flats that do not quite match: "background2d"
-#   with ``gradient_box`` about 1/12 of the shorter side (e.g. 177 for
-#   3192 x 2129). Stars and objects are masked; under a large object the
-#   sky is interpolated, so a faint halo can remain there. Better flats
-#   (same night, same camera position) remove the cause.
-remove_gradient: bool = False
-gradient_method: str = "polynomial"
-gradient_degree: int = 2
+#   Remove large-scale gradients (moon, light pollution, rings and blotches
+#   of flats that do not quite match), automatically like Siril's
+#   background extraction: the sky between stars and objects is sampled on
+#   a grid and a smooth model subtracted per filter.
+#   ``remove_gradient``: "auto" (default; skipped for a filter when objects
+#   cover more than 70 % of the sky, the log then says so), True (always)
+#   or False. ``gradient_method``: "rbf" (default; thin-plate spline as
+#   Siril's RBF, follows flat rings), "polynomial" (smooth gradients only)
+#   or "background2d" (follows smaller structures, also parts of large
+#   objects; ``gradient_box`` in pixels, default 1/8 of the shorter side).
+#   ``gradient_smoothing`` (rbf) and ``gradient_degree`` (polynomial) are
+#   chosen from the data with "auto"; the log lists the choice per filter
+#   (``gradient``). The faint outer parts of a nebula that fills much of
+#   the field cannot be told from a gradient and get weaker: set
+#   remove_gradient = False then. Better flats (same night, same camera
+#   position) remove the cause of flat rings.
+remove_gradient: bool | str = "auto"
+gradient_method: str = "rbf"
+gradient_smoothing: float | str = "auto"
+gradient_degree: int | str = "auto"
 gradient_box: int | None = None
 
 #   White balance so that the average star is neutral (broadband palettes).
@@ -177,7 +185,8 @@ def color_settings() -> ColorSettings:
         crop_to_common_field=crop_to_common_field,
         cosmetic_correction=cosmetic_correction, remove_banding=remove_banding,
         remove_gradient=remove_gradient, gradient_method=gradient_method,
-        gradient_degree=gradient_degree, gradient_box=gradient_box,
+        gradient_degree=gradient_degree, gradient_smoothing=gradient_smoothing,
+        gradient_box=gradient_box,
         star_color_calibration=star_color_calibration, channel_factors=channel_factors,
         stretch=stretch, linked_stretch=linked_stretch,
         target_background=target_background, shadows_sigma=shadows_sigma,

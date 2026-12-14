@@ -76,12 +76,13 @@ cosmetic_correction: bool = True
 #   Banding Reduction", but automatic): "horizontal" or "vertical" (stripes
 #   as they appear in the image), "both", or ``None`` (off). Narrow stripes
 #   and bands hundreds of pixels wide go, the smooth gradient (polynomial of
-#   ``gradient_degree``) and objects stay. Without it, the log hints at
+#   ``gradient_degree``, 2 for "auto") and objects stay. Without it, the log hints at
 #   visible banding and names the direction.
 remove_banding: str | None = None
-remove_gradient: bool = False
-gradient_method: str = "polynomial"
-gradient_degree: int = 2
+remove_gradient: bool | str = "auto"
+gradient_method: str = "rbf"
+gradient_smoothing: float | str = "auto"
+gradient_degree: int | str = "auto"
 gradient_box: int | None = None
 star_color_calibration: bool = False
 channel_factors: dict | None = None
@@ -148,7 +149,8 @@ def color_settings() -> ColorSettings:
         crop_to_common_field=crop_to_common_field,
         cosmetic_correction=cosmetic_correction, remove_banding=remove_banding,
         remove_gradient=remove_gradient, gradient_method=gradient_method,
-        gradient_degree=gradient_degree, gradient_box=gradient_box,
+        gradient_degree=gradient_degree, gradient_smoothing=gradient_smoothing,
+        gradient_box=gradient_box,
         star_color_calibration=star_color_calibration, channel_factors=channel_factors,
         stretch=stretch, linked_stretch=linked_stretch,
         target_background=target_background, shadows_sigma=shadows_sigma,
