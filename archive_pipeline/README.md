@@ -11,7 +11,7 @@ Needs `ost_photometry` ≥ 0.6 and ASTAP (`astap_cli`) for plate solving.
 | Script | Role |
 |--------|------|
 | `1_fetch.py` | Download the science frames of an object or run, all bias / dark / flat candidates of these runs and of neighbouring runs (`calib_window_days`), and metadata of other lights in that window. Science exposures without matching darks, and setups without bias, get frames from the archive's dark / bias finder (`use_dark_finder`, `finder_kinds`, needs a login). Content-addressed cache, checksums verified. Works also on a local directory tree (`local_directory`). |
-| `2_classify_and_group.py` | Frame types from the archive (manual, else effective type; image statistics only for archive `UK` / local data, a disagreement is reported in column `type_conflict`), electronic setups, targets by sky position, camera orientation (archive WCS or local ASTAP), mount sessions, flat probabilities, reduction units. Writes `calibration_plan.yaml`, `calibration_groups.ecsv`, `missing_calibrations.ecsv` and timeline plots. Lights without complete calibration are marked incomplete. |
+| `2_classify_and_group.py` | Frame types from the archive (manual, else effective type; image statistics only for archive `UK` / local data, a disagreement is reported in column `type_conflict`), electronic setups, targets by sky position, camera orientation (archive WCS or local ASTAP), mount sessions, flat probabilities, reduction units. Writes `calibration_plan.yaml`, `calibration_groups.ecsv`, `missing_calibrations.ecsv`, `calibration_requests.json` (for OST_OCS) and timeline plots. Lights without complete calibration are marked incomplete. |
 | `3_reduce_and_stack.py` | Masters per calibration group, lights per unit, then per target: quality selection (same parameter block as `astro_imaging/1_reduce_and_stack.py`, per target × camera × filter), registration onto one grid, weighted stack per camera and filter over all nights; optional camera combination. |
 | `4_restack.py` (optional) | Re-stack the registered frames (`keep_aligned_lights = True` in step 3) with another selection / weighting, without reducing and registering again. Frames rejected in step 3 can be brought back only if step 3 ran with `align_rejected = True`. |
 | `5_color_composite.py` (optional) | Colour image per target from the stacks of step 3 or 4 (`source`): palettes `rgb`, `lrgb`, `sho`, `hoo`, `custom` or `auto`, camera combination or one image per camera; same processing options as `astro_imaging/3_color_composite.py`. Writes `color/<target>/<target>_<palette>.tif / .png / .jpg`. |
@@ -98,6 +98,10 @@ of reduced lights. In the terminal, long flat notes are shortened;
 (camera, binning, gain, offset, readout mode, temperature, exposure time,
 number of frames); the report groups them per camera setup. Settings
 missing in the FITS headers are shown as `?` (`nan` in the ECSV).
+Column `uncertain` names settings the headers do not give reliably:
+missing values, MaxIm DL's `Fast` / `Normal` / `Slow` instead of the QHY
+readout mode (`GAIN` / `OFFSET` are the driver settings and stay trusted),
+no `READOUTM` for a camera with selectable modes, an unknown camera.
 
 Filter names are unified (`H alpha`, `H_alpha`, `Ha` -> `Halpha`; `O III`
 -> `OIII`; `S II` -> `SII`; also `Hbeta`, `NII`, `Clear`), so the spellings
@@ -106,6 +110,25 @@ join the setup of the other frames of their camera when that is
 unambiguous (report line and column `assumed_settings`). After updating
 ost_photometry run step 2 again: step 3 refuses a plan with the old
 spellings.
+
+### Taking them with OST_OCS
+
+`calibration_requests.json` holds the same series as requests for the
+observatory control system (format: `ost_observatory_control_system`,
+`docs/schnittstellen/kalibrierauftraege_v1.md`). Copy it to the request
+folder on the OMS (`incoming/`); OST_OCS takes the series unattended when
+the camera is free, neither N.I.N.A. nor MaxIm DL is running, it is dark and
+the set temperature can be reached. Requests with a non-empty `uncertain`
+list are not taken: fill in the right values (observing log, usual camera
+settings), empty `uncertain` and put the file into `incoming/` again. For
+a readout mode it is better to set it in `overrides.readout_modes` (below)
+and run step 2 again: then the request names the mode, and steps 1 and 2
+use the new darks for these lights. The request folder is
+`C:\Users\OMS Admin\OST_cloud\OST\calibration_requests\` (synchronised
+for all telescope users).
+Progress is in `<name>.status.json` next to the file and on the dashboard.
+New frames reach the archive as usual; the next run of `1_fetch.py` finds
+them with the dark finder.
 
 ## Overrides (`calibration_plan.yaml`)
 
@@ -120,7 +143,32 @@ overrides:
   rename_targets: {T03: "NGC 7000"}
   no_stack_targets: ["field_283.396+33.029"]
   force_units: [U02_S20260326_02_qhy600m]         # reduce despite incomplete calibration
+  readout_modes:                                  # MaxIm "Fast" / "Normal" -> driver mode
+    - {camera: qhy600m, mode: Extend Fullwell Mode-2CMS, until: 2022-06-30}
 ```
+
+### Readout modes the headers do not name
+
+MaxIm DL writes its own `Fast` / `Normal` / `Slow` into `READOUTM` of QHY
+frames instead of the driver mode (`GAIN` / `OFFSET` are the driver
+settings). Such frames get a mode in this order:
+
+1. `overrides.readout_modes`: the first rule whose camera matches and whose
+   nights (`from` / `until`, date of the evening, both optional) contain the
+   frame. Only frames without a named mode are changed. Step 1 reads the
+   rules from the plan of an earlier step 2, so the dark finder fetches
+   darks of that mode.
+2. The bias level: a setup without a named mode joins the one setup of the
+   same camera, binning, gain and offset with a named mode whose raw level
+   agrees within 5 times the noise. Compared are the bias frames, else the
+   shortest darks (dark current neglected), so it needs some bias / darks
+   of its own (e.g. darks for the flats). Several or no agreeing modes:
+   the setup keeps `unknown` and the report says so.
+
+Without a rule the dark finder accepts frames of any mode for these lights;
+step 2 keeps those whose level matches. Column `assumed_settings` of
+`calibration_groups.ecsv` names the assumption per frame
+(`readout mode ... (overrides.readout_modes)` or `(bias level)`).
 
 Edit, then run `2_classify_and_group.py` again (plate solutions are cached).
 
@@ -132,6 +180,7 @@ Edit, then run `2_classify_and_group.py` again (plate solutions are cached).
 | `<workspace>/calibration_groups.ecsv` | frame type, setup, session, target, flat set, masters per frame |
 | `<workspace>/calibration_plan.yaml` | units (with status and blocked filters / exposure times), masters, targets, flat candidates with probabilities |
 | `<workspace>/missing_calibrations.ecsv` | bias / dark series to take for complete calibration |
+| `<workspace>/calibration_requests.json` | the same series as requests for OST_OCS |
 | `<workspace>/diagnostics/calibration_groups/timeline_*.pdf` | orientation and frames over the night |
 | `<output>/masters/`, `<output>/reduced/<unit>/` | masters and reduced lights (e-/s) |
 | `<output>/stacks/<target>/<camera>/combined_filter_<F>.fit` | stacks |

@@ -104,6 +104,7 @@ from ost_photometry.archive import (
     manifest_from_directory,
     write_manifest,
 )
+from ost_photometry.reduce.grouping.plan import read_overrides
 
 ############################################################################
 #                                  Main                                    #
@@ -134,6 +135,12 @@ if __name__ == "__main__":
         if not anonymous:
             client.login()
             _log(f"Logged in as {client.username}")
+        #   readout modes set by hand in the plan of an earlier step 2
+        #   (overrides.readout_modes, for MaxIm "Fast" / "Normal" frames)
+        mode_rules = read_overrides(work / "calibration_plan.yaml").readout_mode_rules()
+        if mode_rules:
+            _log("Readout modes from calibration_plan.yaml: "
+                 + "; ".join(rule.describe() for rule in mode_rules))
         manifest, report = fetch_dataset(
             client,
             object_name=object_name if object_name not in (None, "?") else None,
@@ -146,6 +153,7 @@ if __name__ == "__main__":
             finder_kinds=finder_kinds,
             exptime_tolerance=dark_exptime_tolerance,
             exptime_tolerance_fraction=dark_exptime_tolerance_fraction,
+            readout_mode_rules=mode_rules,
             progress=terminal_output.progress_callback("files"),
             log=_log,
         )

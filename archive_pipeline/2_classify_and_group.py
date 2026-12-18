@@ -19,6 +19,9 @@
       * ``calibration_plan.yaml``    units, masters, targets, probabilities;
                                      edit the ``overrides`` block and run
                                      this script again to apply corrections
+      * ``missing_calibrations.ecsv`` bias / dark series still to take
+      * ``calibration_requests.json`` the same as requests for OST_OCS
+                                     (copy to the request folder on the OMS)
       * ``diagnostics/calibration_groups/timeline_<night>_<telescope>.pdf``
       * ``orientation_cache.ecsv``   plate solutions (re-runs are fast)
 
@@ -124,6 +127,7 @@ from ost_photometry.reduce.grouping.plan import (
     write_plan,
 )
 from ost_photometry.reduce.grouping.plots import plot_night_timelines
+from ost_photometry.reduce.grouping.requests import write_calibration_requests
 
 ############################################################################
 #                                  Main                                    #
@@ -171,6 +175,14 @@ if __name__ == "__main__":
     plots = plot_night_timelines(plan, work)
     missing = write_missing_calibrations(plan, work / "missing_calibrations.ecsv",
                                          n_darks=n_darks_to_take, n_bias=n_bias_to_take)
+    #   bias / darks for OST_OCS; labelled with the project folder (the
+    #   workspace is usually <project>/archive_workspace)
+    label = work.resolve().name
+    if label == "archive_workspace":
+        label = work.resolve().parent.name
+    requests = write_calibration_requests(missing, work / "calibration_requests.json",
+                                          workspace=label)["requests"]
+    to_check = sum(bool(r["uncertain"]) for r in requests)
     missing_lines = missing_calibration_lines(missing)
     (work / "grouping_report.txt").write_text(
         "\n".join(report_lines(plan) + missing_lines) + "\n")
@@ -181,5 +193,8 @@ if __name__ == "__main__":
         "Frames": work / "calibration_groups.ecsv",
         "Report": f"{work / 'grouping_report.txt'}  (all notes in full)",
         "Missing": f"{work / 'missing_calibrations.ecsv'}  ({len(missing)} series to take)",
+        "OST_OCS": (f"{work / 'calibration_requests.json'}  (copy to the request folder on "
+                    "the OMS" + (f"; {to_check} with uncertain settings to check first)"
+                                 if to_check else ")")),
         "Timelines": f"{len(plots)} PDF(s) in {work / 'diagnostics' / 'calibration_groups'}",
     }, "3_reduce_and_stack.py")
