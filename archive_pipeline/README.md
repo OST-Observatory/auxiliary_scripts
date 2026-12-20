@@ -30,6 +30,9 @@ python 4_restack.py
 python 5_color_composite.py
 ```
 
+Light curves of an object over all its nights: [`../archive_light_curve/`](../archive_light_curve/README.md)
+(same steps 1–3 set up for photometry of every frame, then the light curve).
+
 ## Concept
 
 Calibration and stacking use different groupings.
