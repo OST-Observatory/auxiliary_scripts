@@ -17,10 +17,11 @@
       * ``tables/light_curves.ecsv``         one row per object, filter, epoch
                                              (mag, dmag of the differential
                                              product, airmass, FWHM, sky, ...)
-      * ``results/lightcurves/``             light curves (JD, folded with a
-                                             period)
+      * ``tables/period_search.ecsv``        measured period per filter
+      * ``results/lightcurves/``             light curves (JD, folded with the
+                                             given or the measured period)
       * ``diagnostics/lightcurves/``         ensemble QC, residuals vs
-                                             observables
+                                             observables, periodograms
 
     Needs ost_photometry >= 0.10 and a WCS on the frames (ASTAP).
 """
@@ -43,6 +44,15 @@ dec_object: str | None = None
 transit_time: str | None = None
 period: float | None = None
 transit_duration: float | None = None
+
+#   Period search on the differential light curve: "lombscargle" (pulsating
+#   / rotating stars), "bls" (transits, eclipses), "both" or "none". Without
+#   an ephemeris a significant period is used for the folded light curves.
+#   Trial period range in days (``None``: automatic; narrow it when the
+#   nights span more than ~3 months).
+period_search: str = "both"
+period_min: float | None = None
+period_max: float | None = None
 
 ############################################################################
 #                                  Input                                   #
@@ -209,6 +219,9 @@ if __name__ == "__main__":
             color_indices={color[1]: color} if color else None,
             light_curve_color=f"{color[0]}-{color[1]}" if color else None,
             skip_light_curve=False,
+            light_curve_period_search=period_search,
+            light_curve_period_min=period_min,
+            light_curve_period_max=period_max,
             plot_light_curve_calibration_objects=True,
             skip_derive_limiting_magnitude=True,
         ),
