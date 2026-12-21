@@ -17,8 +17,10 @@
     downloaded twice. The result is ``<workspace>/manifest.ecsv``, the input
     of ``2_classify_and_group.py``.
 
-    Credentials: set OST_ARCHIVE_USER / OST_ARCHIVE_PASSWORD in the
-    environment, or answer the prompt. Anonymous access works for public
+    Credentials: OST_ARCHIVE_USER in the environment and the password in
+    the system keyring (KWallet / GNOME Keyring; once:
+    ``keyring set ost_archive <user name>``), or OST_ARCHIVE_PASSWORD, or
+    answer the prompt. Anonymous access works for public
     runs but is limited to 60 requests per minute.
 
     Instead of the archive, a local directory tree can be used

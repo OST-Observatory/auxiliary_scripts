@@ -18,6 +18,7 @@ Needs `ost_photometry` ≥ 0.6 and ASTAP (`astap_cli`) for plate solving.
 
 ```bash
 export OST_ARCHIVE_USER=...        # or answer the prompt
+keyring set ost_archive $OST_ARCHIVE_USER   # once: password into KWallet / GNOME Keyring
 python 1_fetch.py                  # run_name = "2022-03-08" or object_name = "M57"
 python 2_classify_and_group.py
 # check grouping_report.txt and diagnostics/calibration_groups/*.pdf,

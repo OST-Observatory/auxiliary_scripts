@@ -19,8 +19,10 @@
     The result is ``<workspace>/manifest.ecsv``, the input of
     ``2_classify_and_group.py``.
 
-    Credentials: set OST_ARCHIVE_USER / OST_ARCHIVE_PASSWORD in the
-    environment, or answer the prompt.
+    Credentials: OST_ARCHIVE_USER in the environment and the password in
+    the system keyring (KWallet / GNOME Keyring; once:
+    ``keyring set ost_archive <user name>``), or OST_ARCHIVE_PASSWORD, or
+    answer the prompt.
 
     Instead of the archive, a local directory tree can be used
     (``local_directory``); the archive is then not contacted.
