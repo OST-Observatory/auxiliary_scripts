@@ -95,8 +95,9 @@ outer_annulus_radius: float = 4.0
 radii_unit: str = "fwhm"
 
 #   Source detection threshold (multiples of the background RMS) and the
-#   FWHM search range (pixels).
-multiplier_background_rms: float = 10.0
+#   FWHM search range (pixels). 5: more calibration stars per frame (HAT-P-20:
+#   33 instead of 11 at 10).
+multiplier_background_rms: float = 5.0
 fwhm_estimate_min: float = 2.0
 fwhm_estimate_max: float = 15.0
 

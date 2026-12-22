@@ -101,12 +101,12 @@ sigma_bkg = 3
 
 ## Threshold multiplier:
 #   First iteration:
-multi_start = 7.
+multi_start = 5.
 
 #   Final iteration:
-multi = 3.
+# multi = 3.
+# multi = 7.
 multi = 5.
-multi = 7.
 
 #   DAO grouper options
 multi_grouper = 2.0
