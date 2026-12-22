@@ -18,6 +18,8 @@
                                              (mag, dmag of the differential
                                              product, airmass, FWHM, sky, ...)
       * ``tables/period_search.ecsv``        measured period per filter
+      * ``tables/pier_flip_flat.ecsv``       flat correction per night with
+                                             a meridian flip
       * ``results/lightcurves/``             light curves (JD, folded with the
                                              given or the measured period)
       * ``diagnostics/lightcurves/``         ensemble QC, residuals vs
@@ -53,6 +55,11 @@ transit_duration: float | None = None
 period_search: str = "both"
 period_min: float | None = None
 period_max: float | None = None
+
+#   Flat-field correction from the stars across a meridian flip (per night
+#   and filter): removes the steps the flat-field error causes when the
+#   field lies rotated by 180° on the sensor after the flip.
+pier_flip_flat_correction: bool = True
 
 ############################################################################
 #                                  Input                                   #
@@ -222,6 +229,7 @@ if __name__ == "__main__":
             light_curve_period_search=period_search,
             light_curve_period_min=period_min,
             light_curve_period_max=period_max,
+            pier_flip_flat_correction=pier_flip_flat_correction,
             plot_light_curve_calibration_objects=True,
             skip_derive_limiting_magnitude=True,
         ),
