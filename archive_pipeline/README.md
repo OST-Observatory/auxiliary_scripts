@@ -82,6 +82,11 @@ same temperature fit, with a warning in the unit notes that names both
 temperatures; `1_fetch.py` searches the archive accordingly (also with a
 warning). `"exclude_lights"` leaves such lights out of the reduction.
 
+Camera setups without bias frames: darks of at most `short_darks_as_bias_s`
+(default 1 s, e.g. dark flats) become the bias when longer darks of the setup
+exist, so those can be scaled to the light exposure times (a note in the
+plan; `None` switches it off). With only short darks they stay darks.
+
 ## Only complete calibration is reduced
 
 With `require_complete = True` (default) a unit's lights are reduced only if

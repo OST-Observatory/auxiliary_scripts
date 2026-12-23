@@ -94,6 +94,11 @@ calibration_window_days: float = 30.0
 unknown_temperature_policy: str = "match_any"
 # unknown_temperature_policy: str = "exclude_lights"
 
+#   Camera setups without bias frames: darks of at most this many seconds
+#   (e.g. dark flats) are used as bias when longer darks exist, so these can
+#   be scaled to the exposure times of the lights. None: off.
+short_darks_as_bias_s: float | None = 1.0
+
 #   Frames per series in missing_calibrations.ecsv (exposures still to take).
 n_darks_to_take: int = 20
 n_bias_to_take: int = 50
@@ -157,6 +162,7 @@ if __name__ == "__main__":
         calibration_window_days=calibration_window_days,
         no_flat_policy=no_flat_policy,
         unknown_temperature_policy=unknown_temperature_policy,
+        short_darks_as_bias_s=short_darks_as_bias_s,
         require_complete=require_complete,
         accepted_flat_categories=list(accepted_flat_categories),
         n_cores_multiprocessing=n_cores_multiprocessing,

@@ -8,7 +8,8 @@
       * links the registered frames of step 3 per filter into
         ``<output_dir>/light_curve/<target>/frames/<filter>/`` (one series per
         filter over all nights and cameras; narrow-band filters and filters
-        with fewer than ``min_frames`` frames are left out),
+        with fewer than ``min_frames`` frames are left out, Clear / L only
+        when there is no other filter: relative flux),
       * runs the photometry pipeline (extraction, correlation, calibration
         against a catalog per image, light-curve step) on these series.
 
@@ -75,7 +76,8 @@ target: str | None = None
 #                Additional options: only edit if necessary                #
 ############################################################################
 #   Filters of the light curve. ``None`` = every broadband filter with at
-#   least ``min_frames`` registered frames.
+#   least ``min_frames`` registered frames (Clear / L only when there is no
+#   other filter; no catalog zero point, relative flux).
 filters: list[str] | None = None
 min_frames: int = 10
 
